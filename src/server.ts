@@ -9,10 +9,13 @@ const PORT = 3141;
 
 let server: Server | null = null;
 
+// Resolve the directory containing this file
+const __srcdir = dirname(fileURLToPath(import.meta.url));
+
 export function startServer(store: Store): void {
   if (server) return;
 
-  const dashboardPath = join(dirname(fileURLToPath(import.meta.url)), "dashboard.html");
+  const dashboardPath = join(__srcdir, "dashboard.html");
 
   server = createServer((req, res) => {
     const url = new URL(req.url || "/", `http://localhost:${PORT}`);
