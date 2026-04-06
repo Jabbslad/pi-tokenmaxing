@@ -1,0 +1,72 @@
+import { createServer, type Server } from "node:http";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Store } from "./store.js";
+import { buildLeaderboardStats } from "./leaderboard.js";
+
+const PORT = 3141;
+
+let server: Server | null = null;
+
+export function startServer(store: Store): void {
+  if (server) return;
+
+  const dashboardPath = join(dirname(fileURLToPath(import.meta.url)), "dashboard.html");
+
+  server = createServer((req, res) => {
+    const url = new URL(req.url || "/", `http://localhost:${PORT}`);
+
+    if (url.pathname === "/api/stats") {
+      const days = parseInt(url.searchParams.get("days") || "30", 10);
+      const stats = buildLeaderboardStats(store.getData(), days);
+      res.writeHead(200, {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      });
+      res.end(JSON.stringify(stats));
+      return;
+    }
+
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      try {
+        const html = readFileSync(dashboardPath, "utf-8");
+        res.writeHead(200, { "Content-Type": "text/html" });
+        res.end(html);
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "text/plain" });
+        res.end("Failed to load dashboard");
+      }
+      return;
+    }
+
+    res.writeHead(404, { "Content-Type": "text/plain" });
+    res.end("Not found");
+  });
+
+  server.listen(PORT, "127.0.0.1", () => {
+    // Server started silently
+  });
+
+  server.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EADDRINUSE") {
+      // Port already in use (another pi instance), that's fine
+      server = null;
+    }
+  });
+}
+
+export function stopServer(): void {
+  if (server) {
+    server.close();
+    server = null;
+  }
+}
+
+export function isServerRunning(): boolean {
+  return server !== null;
+}
+
+export function getServerUrl(): string {
+  return `http://localhost:${PORT}`;
+}

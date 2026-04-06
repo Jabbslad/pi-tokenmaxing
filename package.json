@@ -1,0 +1,10 @@
+{
+  "name": "pi-tokenmaxing",
+  "version": "1.0.0",
+  "description": "TokenMaxxing Leaderboard — track and celebrate AI token usage",
+  "pi": {
+    "extensions": ["./src/index.ts"]
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
