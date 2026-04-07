@@ -4,118 +4,171 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🏆 TokenMaxxing Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
   :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface2: #21262d;
-    --border: #30363d;
-    --text: #e6edf3;
-    --text-muted: #8b949e;
-    --accent: #58a6ff;
-    --accent2: #bc8cff;
+    --bg: #000000;
+    --surface: #090909;
+    --frosted: rgba(255, 255, 255, 0.06);
+    --frosted-hover: rgba(255, 255, 255, 0.1);
+    --ring: rgba(0, 153, 255, 0.15);
+    --ring-strong: rgba(0, 153, 255, 0.3);
+    --text: #ffffff;
+    --text-muted: #a6a6a6;
+    --text-ghost: rgba(255, 255, 255, 0.4);
+    --accent: #0099ff;
     --green: #3fb950;
     --orange: #d29922;
     --red: #f85149;
     --pink: #f778ba;
+    --purple: #bc8cff;
+    --cyan: #56d4dd;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 2rem;
+    padding: 3rem 2rem;
   }
 
+  /* ─── Header ─── */
   header {
     text-align: center;
-    margin-bottom: 3rem;
-    position: relative;
+    margin-bottom: 4rem;
   }
 
   header h1 {
-    font-size: 3rem;
-    font-weight: 800;
-    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--pink));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 0.5rem;
+    font-size: 4.5rem;
+    font-weight: 500;
+    letter-spacing: -3.5px;
+    line-height: 0.9;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+
+  header h1 .accent-glow {
+    color: var(--accent);
+    text-shadow: 0 0 40px rgba(0, 153, 255, 0.3);
   }
 
   header .subtitle {
     color: var(--text-muted);
-    font-size: 1.1rem;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: -0.2px;
+    line-height: 1.4;
   }
 
+  /* ─── Stats Bar ─── */
   .stats-bar {
     display: flex;
-    gap: 1.5rem;
+    gap: 0.75rem;
     justify-content: center;
-    margin-top: 1.5rem;
+    margin-top: 2.5rem;
     flex-wrap: wrap;
   }
 
   .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1rem 1.5rem;
+    background: var(--frosted);
+    border-radius: 100px;
+    padding: 0.7rem 1.5rem;
     text-align: center;
-    min-width: 160px;
+    min-width: 130px;
+    box-shadow: var(--ring) 0px 0px 0px 1px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .stat-card:hover {
+    background: var(--frosted-hover);
+    box-shadow: var(--ring-strong) 0px 0px 0px 1px;
   }
 
   .stat-card .value {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--accent);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text);
   }
 
   .stat-card .label {
     color: var(--text-muted);
-    font-size: 0.85rem;
-    margin-top: 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    margin-top: 0.15rem;
   }
 
+  /* ─── Grid Layouts ─── */
   .charts-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
   }
 
+  .charts-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* ─── Cards ─── */
   .chart-card {
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 1.5rem;
+    padding: 1.75rem;
+    box-shadow:
+      var(--ring) 0px 0px 0px 1px,
+      rgba(255, 255, 255, 0.05) 0px 0.5px 0px 0.5px inset;
+    transition: box-shadow 0.25s ease;
+  }
+
+  .chart-card:hover {
+    box-shadow:
+      var(--ring-strong) 0px 0px 0px 1px,
+      rgba(255, 255, 255, 0.08) 0px 0.5px 0px 0.5px inset,
+      rgba(0, 153, 255, 0.06) 0px 8px 30px;
   }
 
   .chart-card h3 {
     color: var(--text);
-    font-size: 1rem;
-    margin-bottom: 1rem;
-    font-weight: 600;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    color: var(--text-muted);
+  }
+
+  .chart-card h3 .card-icon {
+    margin-right: 0.4rem;
   }
 
   .chart-card canvas {
-    max-height: 300px;
+    max-height: 280px;
   }
 
   .chart-card.full-width {
     grid-column: 1 / -1;
   }
 
-  /* Heatmap */
+  /* ─── Heatmap ─── */
   .heatmap-container {
     overflow-x: auto;
     padding: 0.5rem 0;
@@ -134,168 +187,257 @@
   }
 
   .heatmap-cell {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
     border-radius: 3px;
-    background: var(--surface2);
+    background: rgba(255, 255, 255, 0.04);
     position: relative;
+    transition: transform 0.15s ease;
   }
 
-  .heatmap-cell[data-level="1"] { background: #0e4429; }
-  .heatmap-cell[data-level="2"] { background: #006d32; }
-  .heatmap-cell[data-level="3"] { background: #26a641; }
-  .heatmap-cell[data-level="4"] { background: #39d353; }
+  .heatmap-cell:hover { transform: scale(1.4); }
+
+  .heatmap-cell[data-level="1"] { background: rgba(0, 153, 255, 0.15); }
+  .heatmap-cell[data-level="2"] { background: rgba(0, 153, 255, 0.35); }
+  .heatmap-cell[data-level="3"] { background: rgba(0, 153, 255, 0.6); }
+  .heatmap-cell[data-level="4"] { background: #0099ff; box-shadow: 0 0 8px rgba(0, 153, 255, 0.4); }
 
   .heatmap-cell:hover::after {
     content: attr(title);
     position: absolute;
-    bottom: 120%;
+    bottom: 130%;
     left: 50%;
     transform: translateX(-50%);
     background: var(--text);
     color: var(--bg);
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 0.65rem;
+    font-weight: 500;
     white-space: nowrap;
     z-index: 10;
     pointer-events: none;
   }
 
-  .heatmap-labels {
-    display: flex;
-    gap: 3px;
-    margin-right: 6px;
-    flex-direction: column;
-    font-size: 0.7rem;
+  /* ─── Mini Stats ─── */
+  .mini-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+  }
+
+  .mini-stat {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    padding: 0.75rem 0.6rem;
+    text-align: center;
+    box-shadow: rgba(255, 255, 255, 0.04) 0px 0px 0px 1px;
+  }
+
+  .mini-stat .mini-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+  }
+
+  .mini-stat .mini-label {
+    font-size: 0.6rem;
+    font-weight: 500;
     color: var(--text-muted);
+    margin-top: 0.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
   }
 
-  .heatmap-labels span {
-    height: 14px;
-    line-height: 14px;
-  }
-
-  /* Leaderboard Table */
+  /* ─── Leaderboard Table ─── */
   .leaderboard-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 1rem;
+    margin-top: 0.75rem;
   }
 
   .leaderboard-table th {
     text-align: left;
     padding: 0.75rem 1rem;
-    color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.85rem;
-    border-bottom: 1px solid var(--border);
+    color: var(--text-ghost);
+    font-weight: 500;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   .leaderboard-table td {
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--surface2);
-    font-size: 0.95rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 0.9rem;
+    font-weight: 400;
+    transition: background 0.15s ease;
   }
 
   .leaderboard-table tr:hover td {
-    background: var(--surface2);
+    background: rgba(0, 153, 255, 0.04);
   }
 
   .rank-num {
-    font-weight: 700;
-    font-size: 1.2rem;
+    font-weight: 600;
+    font-size: 1rem;
     width: 50px;
+    letter-spacing: -0.5px;
   }
 
-  .rank-1 { color: #ffd700; }
-  .rank-2 { color: #c0c0c0; }
-  .rank-3 { color: #cd7f32; }
+  .rank-1 { color: #0099ff; text-shadow: 0 0 12px rgba(0, 153, 255, 0.5); }
+  .rank-2 { color: rgba(255, 255, 255, 0.7); }
+  .rank-3 { color: rgba(255, 255, 255, 0.45); }
 
   .user-name {
     font-weight: 600;
+    letter-spacing: -0.3px;
   }
 
   .badge {
-    font-size: 1.5rem;
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.15); }
+    font-size: 1.3rem;
   }
 
   .rank-title {
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
+    font-weight: 500;
   }
 
   .token-value {
-    font-weight: 700;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
+    letter-spacing: -0.3px;
   }
 
   .cost-value {
-    color: var(--green);
+    color: var(--accent);
     font-variant-numeric: tabular-nums;
+    font-weight: 500;
   }
 
   .streak {
-    color: var(--orange);
+    color: var(--accent);
+    font-weight: 600;
   }
 
-  .streak::before {
-    content: "🔥 ";
-  }
+  .streak::before { content: "🔥 "; }
 
+  /* ─── Loading & Empty ─── */
   .loading {
     text-align: center;
-    padding: 4rem;
+    padding: 6rem;
     color: var(--text-muted);
-    font-size: 1.2rem;
+    font-size: 1rem;
+    font-weight: 400;
   }
 
   .loading .spinner {
     display: inline-block;
-    width: 40px;
-    height: 40px;
-    border: 3px solid var(--border);
+    width: 32px;
+    height: 32px;
+    border: 2px solid rgba(255, 255, 255, 0.08);
     border-top-color: var(--accent);
     border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin-bottom: 1rem;
+    animation: spin 0.7s linear infinite;
+    margin-bottom: 1.5rem;
   }
 
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   .empty-state {
     text-align: center;
-    padding: 4rem;
+    padding: 6rem;
     color: var(--text-muted);
   }
 
   .empty-state .emoji {
-    font-size: 4rem;
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ─── Horizontal Bar List ─── */
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+
+  .bar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .bar-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    min-width: 85px;
+    text-align: right;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.2px;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    min-width: 2px;
+  }
+
+  .bar-value {
+    font-size: 0.75rem;
+    font-weight: 500;
+    min-width: 50px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    letter-spacing: -0.2px;
+  }
+
+  /* ─── Section Divider ─── */
+  .section-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-ghost);
     margin-bottom: 1rem;
+    margin-top: 2.5rem;
+    padding-left: 0.25rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 1024px) {
+    .charts-grid-3 { grid-template-columns: 1fr 1fr; }
   }
 
   @media (max-width: 768px) {
-    .charts-grid {
-      grid-template-columns: 1fr;
-    }
-    header h1 {
-      font-size: 2rem;
-    }
-    .stats-bar {
-      gap: 0.75rem;
-    }
-    .stat-card {
-      min-width: 120px;
-      padding: 0.75rem 1rem;
-    }
+    .container { padding: 2rem 1rem; }
+    .charts-grid, .charts-grid-3 { grid-template-columns: 1fr; }
+    header h1 { font-size: 2.5rem; letter-spacing: -2px; }
+    header { margin-bottom: 2.5rem; }
+    .stats-bar { gap: 0.5rem; }
+    .stat-card { min-width: 100px; padding: 0.5rem 1rem; }
+    .stat-card .value { font-size: 1.2rem; }
+    .bar-label { min-width: 60px; font-size: 0.7rem; }
+    .leaderboard-table { font-size: 0.8rem; }
+    .leaderboard-table th, .leaderboard-table td { padding: 0.6rem 0.5rem; }
   }
 </style>
 </head>
@@ -303,7 +445,7 @@
 
 <div class="container">
   <header>
-    <h1>🏆 TokenMaxxing</h1>
+    <h1><span class="accent-glow">Token</span>Maxxing</h1>
     <p class="subtitle">Who's burning the most tokens? A celebration of AI-powered productivity.</p>
     <div class="stats-bar" id="stats-bar"></div>
   </header>
@@ -311,28 +453,46 @@
   <div id="content">
     <div class="loading">
       <div class="spinner"></div>
-      <p>Loading token data...</p>
+      <p>Loading token data…</p>
     </div>
   </div>
 </div>
 
 <script>
 const COLORS = {
-  accent: '#58a6ff',
-  accent2: '#bc8cff',
+  accent: '#0099ff',
+  purple: '#bc8cff',
   green: '#3fb950',
   orange: '#d29922',
   red: '#f85149',
   pink: '#f778ba',
-  muted: '#8b949e',
-  surface2: '#21262d',
-  border: '#30363d',
+  cyan: '#56d4dd',
+  muted: '#a6a6a6',
+  ghost: 'rgba(255,255,255,0.4)',
+  grid: 'rgba(255,255,255,0.04)',
 };
 
 const MODEL_COLORS = [
-  '#58a6ff', '#bc8cff', '#f778ba', '#3fb950', '#d29922',
-  '#f85149', '#79c0ff', '#d2a8ff', '#ff9bce', '#7ee787',
+  '#0099ff', '#bc8cff', '#f778ba', '#3fb950', '#d29922',
+  '#f85149', '#56d4dd', '#79c0ff', '#d2a8ff', '#7ee787',
 ];
+
+const TOOL_COLORS = {
+  bash: '#3fb950',
+  read: '#0099ff',
+  edit: '#d29922',
+  write: '#f778ba',
+  web_search: '#56d4dd',
+  fetch_content: '#bc8cff',
+  mcp: '#f85149',
+  Agent: '#7ee787',
+  ls: '#79c0ff',
+};
+
+// ─── Chart.js Global Config ───
+Chart.defaults.font.family = "'Inter', -apple-system, system-ui, sans-serif";
+Chart.defaults.color = COLORS.muted;
+Chart.defaults.borderColor = COLORS.grid;
 
 function formatTokens(n) {
   if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
@@ -346,6 +506,10 @@ function formatCost(n) {
   if (n >= 1000) return '$' + (n / 1000).toFixed(1) + 'k';
   if (n >= 1) return '$' + n.toFixed(2);
   return '$' + n.toFixed(4);
+}
+
+function formatPercent(n) {
+  return (n * 100).toFixed(1) + '%';
 }
 
 async function loadData() {
@@ -364,25 +528,52 @@ function renderStatsBar(data) {
   const totalTokens = data.users.reduce((s, u) => s + u.totalTokens, 0);
   const totalCost = data.users.reduce((s, u) => s + u.totalCost, 0);
   const totalSessions = data.users.reduce((s, u) => s + u.sessionsCount, 0);
+  const totalMessages = data.users.reduce((s, u) => s + (u.messageCount || 0), 0);
+  const totalTools = data.users.reduce((s, u) => {
+    return s + Object.values(u.toolCallBreakdown || {}).reduce((a, b) => a + b, 0);
+  }, 0);
+  const avgCacheHit = data.users.length > 0
+    ? data.users.reduce((s, u) => s + (u.cacheHitRate || 0), 0) / data.users.length
+    : 0;
 
-  bar.innerHTML = `
+  const stats = [
+    { value: formatTokens(totalTokens), label: `Tokens · ${data.windowDays}d`, color: COLORS.accent },
+    { value: formatCost(totalCost), label: 'Total Cost', color: COLORS.green },
+    { value: totalSessions, label: 'Sessions', color: COLORS.purple },
+    { value: totalMessages, label: 'Messages', color: COLORS.pink },
+    { value: formatTokens(totalTools), label: 'Tool Calls', color: COLORS.cyan },
+    { value: formatPercent(avgCacheHit), label: 'Cache Hit', color: COLORS.orange },
+  ];
+
+  bar.innerHTML = stats.map(s => `
     <div class="stat-card">
-      <div class="value">${formatTokens(totalTokens)}</div>
-      <div class="label">Total Tokens (${data.windowDays}d)</div>
+      <div class="value" style="color: ${s.color}">${s.value}</div>
+      <div class="label">${s.label}</div>
     </div>
-    <div class="stat-card">
-      <div class="value" style="color: ${COLORS.green}">${formatCost(totalCost)}</div>
-      <div class="label">Total Cost</div>
-    </div>
-    <div class="stat-card">
-      <div class="value" style="color: ${COLORS.accent2}">${totalSessions}</div>
-      <div class="label">Sessions</div>
-    </div>
-    <div class="stat-card">
-      <div class="value" style="color: ${COLORS.orange}">${data.users.length}</div>
-      <div class="label">Users</div>
-    </div>
-  `;
+  `).join('');
+}
+
+// ─── Shared Chart Options ───
+function chartGrid() {
+  return { color: COLORS.grid, drawBorder: false };
+}
+
+function chartTicks(extra = {}) {
+  return { color: COLORS.muted, font: { size: 11, weight: '500' }, ...extra };
+}
+
+function doughnutOpts(tooltipCb) {
+  return {
+    responsive: true,
+    cutout: '65%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { color: COLORS.muted, padding: 14, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, weight: '500' } },
+      },
+      tooltip: { callbacks: { label: tooltipCb }, backgroundColor: '#111', titleColor: '#fff', bodyColor: '#fff', borderColor: 'rgba(0,153,255,0.2)', borderWidth: 1, cornerRadius: 8, padding: 10 },
+    },
+  };
 }
 
 function renderDailyChart(user) {
@@ -394,40 +585,30 @@ function renderDailyChart(user) {
       labels: dates,
       datasets: [
         {
-          label: 'Input Tokens',
+          label: 'Input',
           data: user.dailyBreakdown.map(d => d.input),
-          backgroundColor: COLORS.accent + 'cc',
-          borderRadius: 4,
+          backgroundColor: COLORS.accent + 'bb',
+          borderRadius: 6,
+          borderSkipped: false,
         },
         {
-          label: 'Output Tokens',
+          label: 'Output',
           data: user.dailyBreakdown.map(d => d.output),
-          backgroundColor: COLORS.accent2 + 'cc',
-          borderRadius: 4,
+          backgroundColor: COLORS.purple + 'bb',
+          borderRadius: 6,
+          borderSkipped: false,
         },
       ],
     },
     options: {
       responsive: true,
       plugins: {
-        legend: { labels: { color: COLORS.muted } },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => `${ctx.dataset.label}: ${formatTokens(ctx.raw)}`,
-          },
-        },
+        legend: { labels: { color: COLORS.muted, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, weight: '500' } } },
+        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${formatTokens(c.raw)}` }, backgroundColor: '#111', borderColor: 'rgba(0,153,255,0.2)', borderWidth: 1, cornerRadius: 8, padding: 10 },
       },
       scales: {
-        x: {
-          stacked: true,
-          ticks: { color: COLORS.muted },
-          grid: { color: COLORS.border + '40' },
-        },
-        y: {
-          stacked: true,
-          ticks: { color: COLORS.muted, callback: v => formatTokens(v) },
-          grid: { color: COLORS.border + '40' },
-        },
+        x: { stacked: true, ticks: chartTicks(), grid: chartGrid() },
+        y: { stacked: true, ticks: chartTicks({ callback: v => formatTokens(v) }), grid: chartGrid() },
       },
     },
   });
@@ -440,26 +621,23 @@ function renderModelChart(user) {
     type: 'doughnut',
     data: {
       labels: models.map(([m]) => m),
-      datasets: [{
-        data: models.map(([, v]) => v),
-        backgroundColor: models.map((_, i) => MODEL_COLORS[i % MODEL_COLORS.length]),
-        borderWidth: 0,
-      }],
+      datasets: [{ data: models.map(([, v]) => v), backgroundColor: models.map((_, i) => MODEL_COLORS[i % MODEL_COLORS.length]), borderWidth: 0 }],
     },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { color: COLORS.muted, padding: 16, usePointStyle: true },
-        },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => `${ctx.label}: ${formatTokens(ctx.raw)} tokens`,
-          },
-        },
-      },
+    options: doughnutOpts((c) => `${c.label}: ${formatTokens(c.raw)} tokens`),
+  });
+}
+
+function renderProviderChart(user) {
+  const ctx = document.getElementById('chart-providers').getContext('2d');
+  const providers = Object.entries(user.providerBreakdown || {}).sort((a, b) => b[1] - a[1]);
+  if (providers.length === 0) return;
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: providers.map(([p]) => p),
+      datasets: [{ data: providers.map(([, v]) => v), backgroundColor: [COLORS.accent, COLORS.green, COLORS.orange, COLORS.pink, COLORS.purple], borderWidth: 0 }],
     },
+    options: doughnutOpts((c) => `${c.label}: ${formatTokens(c.raw)} tokens`),
   });
 }
 
@@ -467,10 +645,7 @@ function renderCostChart(user) {
   const ctx = document.getElementById('chart-cost').getContext('2d');
   const dates = user.dailyBreakdown.map(d => d.date.slice(5));
   let cumulative = 0;
-  const cumulativeData = user.dailyBreakdown.map(d => {
-    cumulative += d.cost;
-    return cumulative;
-  });
+  const cumulativeData = user.dailyBreakdown.map(d => { cumulative += d.cost; return cumulative; });
 
   new Chart(ctx, {
     type: 'line',
@@ -478,22 +653,24 @@ function renderCostChart(user) {
       labels: dates,
       datasets: [
         {
-          label: 'Daily Cost',
+          label: 'Daily',
           data: user.dailyBreakdown.map(d => d.cost),
-          borderColor: COLORS.green,
-          backgroundColor: COLORS.green + '20',
+          borderColor: COLORS.accent,
+          backgroundColor: 'rgba(0, 153, 255, 0.08)',
           fill: true,
-          tension: 0.3,
+          tension: 0.35,
           borderWidth: 2,
           pointRadius: 3,
+          pointBackgroundColor: COLORS.accent,
+          pointBorderWidth: 0,
         },
         {
           label: 'Cumulative',
           data: cumulativeData,
           borderColor: COLORS.orange,
-          borderDash: [5, 5],
-          tension: 0.3,
-          borderWidth: 2,
+          borderDash: [4, 4],
+          tension: 0.35,
+          borderWidth: 1.5,
           pointRadius: 0,
           yAxisID: 'y1',
         },
@@ -502,29 +679,107 @@ function renderCostChart(user) {
     options: {
       responsive: true,
       plugins: {
-        legend: { labels: { color: COLORS.muted } },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => `${ctx.dataset.label}: ${formatCost(ctx.raw)}`,
-          },
-        },
+        legend: { labels: { color: COLORS.muted, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, weight: '500' } } },
+        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${formatCost(c.raw)}` }, backgroundColor: '#111', borderColor: 'rgba(0,153,255,0.2)', borderWidth: 1, cornerRadius: 8, padding: 10 },
       },
       scales: {
-        x: {
-          ticks: { color: COLORS.muted },
-          grid: { color: COLORS.border + '40' },
-        },
-        y: {
-          ticks: { color: COLORS.muted, callback: v => formatCost(v) },
-          grid: { color: COLORS.border + '40' },
-        },
-        y1: {
-          position: 'right',
-          ticks: { color: COLORS.orange, callback: v => formatCost(v) },
-          grid: { display: false },
-        },
+        x: { ticks: chartTicks(), grid: chartGrid() },
+        y: { ticks: chartTicks({ callback: v => formatCost(v) }), grid: chartGrid() },
+        y1: { position: 'right', ticks: chartTicks({ color: COLORS.orange, callback: v => formatCost(v) }), grid: { display: false } },
       },
     },
+  });
+}
+
+function renderCostBreakdownChart(user) {
+  const ctx = document.getElementById('chart-cost-breakdown').getContext('2d');
+  const cb = user.costBreakdown || {};
+  const data = [cb.input || 0, cb.output || 0, cb.cacheRead || 0, cb.cacheWrite || 0];
+  const total = data.reduce((a, b) => a + b, 0);
+  if (total === 0) return;
+
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Input', 'Output', 'Cache Read', 'Cache Write'],
+      datasets: [{ data, backgroundColor: [COLORS.accent, COLORS.purple, COLORS.green, COLORS.orange], borderWidth: 0 }],
+    },
+    options: doughnutOpts((c) => `${c.label}: ${formatCost(c.raw)} (${formatPercent(c.raw / total)})`),
+  });
+}
+
+function renderToolsBar(user) {
+  const container = document.getElementById('tools-bar');
+  const tools = Object.entries(user.toolCallBreakdown || {}).sort((a, b) => b[1] - a[1]);
+  if (tools.length === 0) {
+    container.innerHTML = '<p style="color: var(--text-ghost); text-align: center; padding: 2rem 0; font-size: 0.85rem;">No tool usage data yet</p>';
+    return;
+  }
+
+  const max = tools[0][1];
+  container.innerHTML = '<div class="bar-list">' + tools.map(([name, count]) => {
+    const pct = (count / max * 100).toFixed(0);
+    const color = TOOL_COLORS[name] || COLORS.muted;
+    return `
+      <div class="bar-item">
+        <span class="bar-label">${name}</span>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: ${pct}%; background: ${color};"></div>
+        </div>
+        <span class="bar-value">${count.toLocaleString()}</span>
+      </div>
+    `;
+  }).join('') + '</div>';
+}
+
+function renderProjectsBar(user) {
+  const container = document.getElementById('projects-bar');
+  const projects = Object.entries(user.projectBreakdown || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  if (projects.length === 0) {
+    container.innerHTML = '<p style="color: var(--text-ghost); text-align: center; padding: 2rem 0; font-size: 0.85rem;">No project data yet</p>';
+    return;
+  }
+
+  const max = projects[0][1];
+  container.innerHTML = '<div class="bar-list">' + projects.map(([name, tokens], i) => {
+    const pct = (tokens / max * 100).toFixed(0);
+    const color = MODEL_COLORS[i % MODEL_COLORS.length];
+    return `
+      <div class="bar-item">
+        <span class="bar-label" title="${name}">${name}</span>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: ${pct}%; background: ${color};"></div>
+        </div>
+        <span class="bar-value">${formatTokens(tokens)}</span>
+      </div>
+    `;
+  }).join('') + '</div>';
+}
+
+function renderStopReasonsChart(user) {
+  const ctx = document.getElementById('chart-stop-reasons').getContext('2d');
+  const reasons = Object.entries(user.stopReasonBreakdown || {}).sort((a, b) => b[1] - a[1]);
+  if (reasons.length === 0) return;
+
+  const reasonColors = {
+    stop: COLORS.green,
+    toolUse: COLORS.accent,
+    length: COLORS.orange,
+    error: COLORS.red,
+    aborted: COLORS.pink,
+    unknown: COLORS.muted,
+  };
+
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: reasons.map(([r]) => r),
+      datasets: [{ data: reasons.map(([, v]) => v), backgroundColor: reasons.map(([r]) => reasonColors[r] || COLORS.muted), borderWidth: 0 }],
+    },
+    options: doughnutOpts((c) => {
+      const total = c.dataset.data.reduce((a, b) => a + b, 0);
+      return `${c.label}: ${c.raw} (${formatPercent(c.raw / total)})`;
+    }),
   });
 }
 
@@ -532,20 +787,14 @@ function renderHeatmap(user) {
   const container = document.getElementById('heatmap');
   container.innerHTML = '';
 
-  // Build a map of date -> tokens for last 365 days
   const tokensByDate = {};
-  for (const d of user.dailyBreakdown) {
-    tokensByDate[d.date] = d.tokens;
-  }
+  for (const d of user.dailyBreakdown) tokensByDate[d.date] = d.tokens;
 
-  // Get all dates for the last 52 weeks
   const today = new Date();
   const start = new Date(today);
   start.setDate(start.getDate() - 364);
-  // Align to Sunday
   start.setDate(start.getDate() - start.getDay());
 
-  // Find max for levels
   const allVals = Object.values(tokensByDate).filter(v => v > 0);
   const maxTokens = allVals.length > 0 ? Math.max(...allVals) : 1;
 
@@ -575,10 +824,7 @@ function renderHeatmap(user) {
       cell.className = 'heatmap-cell';
       cell.setAttribute('data-level', level);
       cell.title = `${dateStr}: ${formatTokens(tokens)} tokens`;
-
-      if (current > today) {
-        cell.style.visibility = 'hidden';
-      }
+      if (current > today) cell.style.visibility = 'hidden';
 
       week.appendChild(cell);
       current.setDate(current.getDate() + 1);
@@ -590,12 +836,31 @@ function renderHeatmap(user) {
   container.appendChild(heatmapEl);
 }
 
+function renderSessionStats(user) {
+  const container = document.getElementById('session-stats');
+  const stats = [
+    { value: formatTokens(user.avgTokensPerSession || 0), label: 'Avg Tokens/Session', color: COLORS.accent },
+    { value: formatCost(user.avgCostPerSession || 0), label: 'Avg Cost/Session', color: COLORS.green },
+    { value: formatPercent(user.cacheHitRate || 0), label: 'Cache Hit Rate', color: COLORS.orange },
+    { value: (user.messageCount || 0).toLocaleString(), label: 'Total Messages', color: COLORS.pink },
+  ];
+
+  container.innerHTML = `<div class="mini-stats">${stats.map(s => `
+    <div class="mini-stat">
+      <div class="mini-value" style="color: ${s.color}">${s.value}</div>
+      <div class="mini-label">${s.label}</div>
+    </div>
+  `).join('')}</div>`;
+}
+
 function renderLeaderboardTable(data) {
   const users = data.users;
   if (users.length === 0) return '<div class="empty-state"><div class="emoji">🤖</div><p>No token usage data yet. Start prompting!</p></div>';
 
   let rows = users.map((u, i) => {
     const rankClass = i < 3 ? `rank-${i + 1}` : '';
+    const topTool = Object.entries(u.toolCallBreakdown || {}).sort((a, b) => b[1] - a[1])[0];
+    const topToolStr = topTool ? topTool[0] : '–';
     return `
       <tr>
         <td class="rank-num ${rankClass}">#${i + 1}</td>
@@ -603,8 +868,10 @@ function renderLeaderboardTable(data) {
         <td class="token-value">${formatTokens(u.totalTokens)}</td>
         <td class="cost-value">${formatCost(u.totalCost)}</td>
         <td>${u.sessionsCount}</td>
+        <td style="color: ${COLORS.accent}; font-weight: 500;">${formatPercent(u.cacheHitRate || 0)}</td>
+        <td style="color: var(--text-muted); font-size: 0.8rem; font-weight: 500;">${topToolStr}</td>
         <td><span class="badge">${u.badge}</span> <span class="rank-title">${u.rank}</span></td>
-        <td>${u.streakDays > 0 ? `<span class="streak">${u.streakDays}d</span>` : '-'}</td>
+        <td>${u.streakDays > 0 ? `<span class="streak">${u.streakDays}d</span>` : '–'}</td>
       </tr>
     `;
   }).join('');
@@ -618,6 +885,8 @@ function renderLeaderboardTable(data) {
           <th>Tokens</th>
           <th>Cost</th>
           <th>Sessions</th>
+          <th>Cache</th>
+          <th>Top Tool</th>
           <th>Rank</th>
           <th>Streak</th>
         </tr>
@@ -634,54 +903,94 @@ async function main() {
     document.getElementById('content').innerHTML = `
       <div class="empty-state">
         <div class="emoji">🤖</div>
-        <p>No token usage data yet.</p>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">Start using Pi and your tokens will appear here!</p>
+        <p style="font-weight: 500; letter-spacing: -0.3px;">No token usage data yet.</p>
+        <p style="color: var(--text-muted); margin-top: 0.75rem; font-size: 0.9rem;">Start using Pi and your tokens will appear here.</p>
       </div>
     `;
     return;
   }
 
   renderStatsBar(data);
-
-  // Use the top user for detailed charts (or first user for single-user)
   const topUser = data.users[0];
 
   document.getElementById('content').innerHTML = `
+    <div class="section-label">Leaderboard</div>
+    <div class="chart-card" style="margin-bottom: 1.25rem;">
+      ${renderLeaderboardTable(data)}
+    </div>
+
+    <div class="section-label">Usage</div>
     <div class="charts-grid">
       <div class="chart-card">
-        <h3>📊 Daily Token Usage</h3>
+        <h3><span class="card-icon">📊</span>Daily Token Usage</h3>
         <canvas id="chart-daily"></canvas>
       </div>
       <div class="chart-card">
-        <h3>🤖 Model Breakdown</h3>
+        <h3><span class="card-icon">💰</span>Cost Over Time</h3>
+        <canvas id="chart-cost"></canvas>
+      </div>
+    </div>
+
+    <div class="section-label">Breakdown</div>
+    <div class="charts-grid-3">
+      <div class="chart-card">
+        <h3><span class="card-icon">🤖</span>Models</h3>
         <canvas id="chart-models"></canvas>
       </div>
       <div class="chart-card">
-        <h3>💰 Cost Over Time</h3>
-        <canvas id="chart-cost"></canvas>
+        <h3><span class="card-icon">☁️</span>Providers</h3>
+        <canvas id="chart-providers"></canvas>
       </div>
       <div class="chart-card">
-        <h3>🗓️ Activity Heatmap</h3>
-        <div id="heatmap" class="heatmap-container"></div>
+        <h3><span class="card-icon">💸</span>Cost Breakdown</h3>
+        <canvas id="chart-cost-breakdown"></canvas>
       </div>
     </div>
 
-    <div class="chart-card">
-      <h3>🏆 Leaderboard</h3>
-      ${renderLeaderboardTable(data)}
+    <div class="section-label">Activity</div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3><span class="card-icon">🔧</span>Tool Usage</h3>
+        <div id="tools-bar"></div>
+      </div>
+      <div class="chart-card">
+        <h3><span class="card-icon">📁</span>Projects</h3>
+        <div id="projects-bar"></div>
+      </div>
     </div>
+
+    <div class="section-label">Insights</div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3><span class="card-icon">🚦</span>Stop Reasons</h3>
+        <canvas id="chart-stop-reasons"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3><span class="card-icon">📈</span>Session Stats</h3>
+        <div id="session-stats"></div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom: 1.25rem;">
+      <h3><span class="card-icon">🗓️</span>Activity Heatmap</h3>
+      <div id="heatmap" class="heatmap-container"></div>
+    </div>
+
   `;
 
   renderDailyChart(topUser);
-  renderModelChart(topUser);
   renderCostChart(topUser);
+  renderModelChart(topUser);
+  renderProviderChart(topUser);
+  renderCostBreakdownChart(topUser);
+  renderToolsBar(topUser);
+  renderProjectsBar(topUser);
+  renderStopReasonsChart(topUser);
+  renderSessionStats(topUser);
   renderHeatmap(topUser);
 }
 
 main();
-
-// Auto-refresh every 30 seconds
-setInterval(() => { location.reload(); }, 30000);
 </script>
 
 </body>

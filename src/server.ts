@@ -6,18 +6,23 @@ import type { Store } from "./store.js";
 import { buildLeaderboardStats } from "./leaderboard.js";
 
 const PORT = 3141;
+const IDLE_TIMEOUT_MS = 10_000; // shut down 10s after last request
 
 let server: Server | null = null;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
+let onShutdown: (() => void) | null = null;
 
 // Resolve the directory containing this file
 const __srcdir = dirname(fileURLToPath(import.meta.url));
 
-export function startServer(store: Store): void {
+export function startServer(store: Store, opts?: { onShutdown?: () => void }): void {
   if (server) return;
+  onShutdown = opts?.onShutdown || null;
 
   const dashboardPath = join(__srcdir, "dashboard.html");
 
   server = createServer((req, res) => {
+    resetIdleTimer();
     const url = new URL(req.url || "/", `http://localhost:${PORT}`);
 
     if (url.pathname === "/api/stats") {
@@ -59,10 +64,23 @@ export function startServer(store: Store): void {
   });
 }
 
+function resetIdleTimer(): void {
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => stopServer(), IDLE_TIMEOUT_MS);
+}
+
 export function stopServer(): void {
+  if (idleTimer) {
+    clearTimeout(idleTimer);
+    idleTimer = null;
+  }
   if (server) {
     server.close();
     server = null;
+    if (onShutdown) {
+      onShutdown();
+      onShutdown = null;
+    }
   }
 }
 

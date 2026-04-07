@@ -1,4 +1,5 @@
-import type { TokenStore, LeaderboardStats, LeaderboardUser } from "./types.js";
+import type { TokenStore, LeaderboardStats, LeaderboardUser, CostBreakdown } from "./types.js";
+import { emptyCostBreakdown } from "./types.js";
 
 interface RankInfo {
   rank: string;
@@ -18,7 +19,6 @@ export function computeStreak(dailyDates: string[]): number {
   const sorted = [...dailyDates].sort().reverse();
   const today = new Date().toISOString().slice(0, 10);
 
-  // Check if latest activity is today or yesterday
   if (sorted[0] !== today && sorted[0] !== getPreviousDate(today)) return 0;
 
   let streak = 1;
@@ -38,6 +38,12 @@ function getPreviousDate(dateStr: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+function mergeRecords(target: Record<string, number>, source: Record<string, number>): void {
+  for (const [key, val] of Object.entries(source)) {
+    target[key] = (target[key] || 0) + val;
+  }
+}
+
 export function buildLeaderboardStats(store: TokenStore, windowDays: number = 30): LeaderboardStats {
   const cutoff = new Date();
   cutoff.setUTCDate(cutoff.getUTCDate() - windowDays);
@@ -49,9 +55,17 @@ export function buildLeaderboardStats(store: TokenStore, windowDays: number = 30
     let totalTokens = 0;
     let inputTokens = 0;
     let outputTokens = 0;
+    let cacheReadTokens = 0;
+    let cacheWriteTokens = 0;
     let totalCost = 0;
     let sessionsCount = 0;
+    let messageCount = 0;
+    const costBreakdown: CostBreakdown = emptyCostBreakdown();
     const modelBreakdown: Record<string, number> = {};
+    const providerBreakdown: Record<string, number> = {};
+    const toolCallBreakdown: Record<string, number> = {};
+    const stopReasonBreakdown: Record<string, number> = {};
+    const projectBreakdown: Record<string, number> = {};
     const dailyBreakdown: LeaderboardUser["dailyBreakdown"] = [];
 
     const sortedDates = Object.keys(userData.daily).filter(d => d >= cutoffStr).sort();
@@ -61,12 +75,25 @@ export function buildLeaderboardStats(store: TokenStore, windowDays: number = 30
       totalTokens += day.totalTokens;
       inputTokens += day.inputTokens;
       outputTokens += day.outputTokens;
+      cacheReadTokens += day.cacheReadTokens || 0;
+      cacheWriteTokens += day.cacheWriteTokens || 0;
       totalCost += day.cost;
       sessionsCount += day.sessions;
+      messageCount += day.messageCount || 0;
 
-      for (const [model, tokens] of Object.entries(day.models)) {
-        modelBreakdown[model] = (modelBreakdown[model] || 0) + tokens;
+      // Cost breakdown
+      if (day.costBreakdown) {
+        costBreakdown.input += day.costBreakdown.input;
+        costBreakdown.output += day.costBreakdown.output;
+        costBreakdown.cacheRead += day.costBreakdown.cacheRead;
+        costBreakdown.cacheWrite += day.costBreakdown.cacheWrite;
       }
+
+      mergeRecords(modelBreakdown, day.models);
+      mergeRecords(providerBreakdown, day.providers || {});
+      mergeRecords(toolCallBreakdown, day.toolCalls || {});
+      mergeRecords(stopReasonBreakdown, day.stopReasons || {});
+      mergeRecords(projectBreakdown, day.projects || {});
 
       dailyBreakdown.push({
         date,
@@ -80,18 +107,35 @@ export function buildLeaderboardStats(store: TokenStore, windowDays: number = 30
     const allDates = Object.keys(userData.daily);
     const { rank, badge } = getRank(totalTokens);
 
+    // Compute derived stats
+    const avgTokensPerSession = sessionsCount > 0 ? Math.round(totalTokens / sessionsCount) : 0;
+    const avgCostPerSession = sessionsCount > 0 ? totalCost / sessionsCount : 0;
+    const totalCacheTokens = cacheReadTokens + cacheWriteTokens;
+    const cacheHitRate = totalTokens > 0 ? totalCacheTokens / totalTokens : 0;
+
     users.push({
       name: userData.name,
       totalTokens,
       inputTokens,
       outputTokens,
+      cacheReadTokens,
+      cacheWriteTokens,
       totalCost,
+      costBreakdown,
       sessionsCount,
+      messageCount,
       dailyBreakdown,
       modelBreakdown,
+      providerBreakdown,
+      toolCallBreakdown,
+      stopReasonBreakdown,
+      projectBreakdown,
       rank,
       badge,
       streakDays: computeStreak(allDates),
+      avgTokensPerSession,
+      avgCostPerSession,
+      cacheHitRate,
     });
   }
 

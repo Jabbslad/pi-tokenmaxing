@@ -23,9 +23,6 @@ export default function tokenMaxxing(pi: ExtensionAPI) {
       // Non-fatal: scanning failure shouldn't break the session
     }
 
-    // Start the web server
-    startServer(store);
-
     // Reset session counters
     sessionTokens = 0;
     sessionCost = 0;
@@ -39,7 +36,33 @@ export default function tokenMaxxing(pi: ExtensionAPI) {
       const msg = event.message as AssistantMessage;
       if (msg.usage) {
         const today = new Date().toISOString().slice(0, 10);
-        store.addTokens(userName, today, msg.usage, msg.model || "unknown");
+        const model = msg.model || "unknown";
+        const provider = msg.provider || "unknown";
+        const stopReason = msg.stopReason || "unknown";
+
+        // Extract tool calls from content
+        const toolCalls: Record<string, number> = {};
+        if (msg.content) {
+          for (const block of msg.content) {
+            if (block.type === "toolCall" && "name" in block) {
+              toolCalls[block.name] = (toolCalls[block.name] || 0) + 1;
+            }
+          }
+        }
+
+        // Get project name from cwd
+        const cwd = ctx.cwd || process.cwd();
+        const project = cwd.split("/").pop() || "unknown";
+
+        store.addTokens(userName, today, {
+          usage: msg.usage,
+          model,
+          provider,
+          stopReason,
+          toolCalls,
+          project,
+          countSession: false,
+        });
         store.save();
 
         sessionTokens += msg.usage.totalTokens;
@@ -74,43 +97,29 @@ export default function tokenMaxxing(pi: ExtensionAPI) {
     ctx.ui.setStatus("tokenmaxing", parts.join(" "));
   }
 
+  function openLeaderboard(ctx: any) {
+    startServer(store, {
+      onShutdown: () => ctx.ui.notify("🏆 Leaderboard server stopped", "info"),
+    });
+    const url = getServerUrl();
+
+    const platform = process.platform;
+    const cmd = platform === "darwin" ? "open" : "xdg-open";
+    pi.exec(cmd, [url], { timeout: 5000 }).catch(() => {});
+
+    ctx.ui.notify(`🏆 Leaderboard: ${url}`, "info");
+  }
+
   // Register /leaderboard command
   pi.registerCommand("leaderboard", {
     description: "Open the TokenMaxxing leaderboard in your browser",
-    handler: async (_args, ctx) => {
-      startServer(store);
-      const url = getServerUrl();
-
-      // Try to open browser
-      const platform = process.platform;
-      const cmd = platform === "darwin" ? "open" : "xdg-open";
-      try {
-        await pi.exec(cmd, [url], { timeout: 5000 });
-      } catch {
-        // Fallback: just show the URL
-      }
-
-      ctx.ui.notify(`🏆 Leaderboard: ${url}`, "info");
-    },
+    handler: async (_args, ctx) => openLeaderboard(ctx),
   });
 
   // Alias
   pi.registerCommand("tokenmaxxing", {
     description: "Open the TokenMaxxing leaderboard (alias for /leaderboard)",
-    handler: async (args, ctx) => {
-      const commands = pi.getCommands();
-      const lb = commands.find(c => c.name === "leaderboard");
-      if (lb) {
-        startServer(store);
-        const url = getServerUrl();
-        const platform = process.platform;
-        const cmd = platform === "darwin" ? "open" : "xdg-open";
-        try {
-          await pi.exec(cmd, [url], { timeout: 5000 });
-        } catch {}
-        ctx.ui.notify(`🏆 Leaderboard: ${url}`, "info");
-      }
-    },
+    handler: async (_args, ctx) => openLeaderboard(ctx),
   });
 
   // Import command for multi-user
